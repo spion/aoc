@@ -1,0 +1,7 @@
+[[language]]
+name = "rust"
+language-servers = ["rust-analyzer"]
+
+[[language]]
+name = "nu"
+language-servers = ["nu-lsp", "nu-lint"]
