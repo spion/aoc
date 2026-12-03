@@ -1,29 +1,5 @@
 #!/usr/bin/env -S nu --stdin
 
-def pt1 [] {
-  let lines = $in | lines | each { split chars }
-
-  let line_count = $lines | length
-  
-  $lines
-  | enumerate
-  | each {|l|
-    $l.item
-    | enumerate
-    | where $it.item == "#"
-    | get index
-    | combinations 2
-    | where {|c| $l.index + ($c.1 - $c.0) < $line_count }
-    | where {|c|
-      let next_content = $lines | get ($l.index + ($c.1 - $c.0))
-      ($next_content | get $c.0) == "#" and ($next_content | get $c.1) == "#"
-    }
-    | length
-  }
-  | math sum
-}
-
-
 def to_coordinates [matrix, symbol] {
   $matrix
   | enumerate
