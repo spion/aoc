@@ -7,7 +7,7 @@ type Number = u32;
 
 #[derive(Debug)]
 enum Button {
-  Add(Number),
+  App(Number),
   Div(Number),
   Mul(Number),
   Subst(Number, Number),
@@ -19,7 +19,7 @@ peg::parser! {
   grammar buttons_parser() for str {
 
     rule enclosed_button() -> Button
-      = "[" b:(subst() / add() / div() / mul() / oct() / bksp()) "]" { b }
+      = "[" b:(subst() / app() / div() / mul() / oct() / bksp()) "]" { b }
 
 
     rule number() -> Number
@@ -28,7 +28,7 @@ peg::parser! {
     rule _() = quiet!{[' ' | '\t' | '\n']*}
 
     rule subst() -> Button = f:number() "->" t:number() { Button::Subst(f,t) }
-    rule add()   -> Button = d:number() { Button::Add(d) }
+    rule app()   -> Button = d:number() { Button::App(d) }
     rule mul()   -> Button = "*" d:number() { Button::Mul(d) }
     rule div()   -> Button = "/" d:number() { Button::Div(d) }
     rule oct()   -> Button = "oct" { Button::Oct }
@@ -44,7 +44,7 @@ const MAX_VALUE: Number = 9999;
 
 fn run(button: &Button, value: &Number) -> Number {
   match button {
-    Button::Add(n) => value * 10 + n,
+    Button::App(n) => value * 10 + n,
     Button::Div(n) => value / n,
     Button::Mul(n) => value * n,
     Button::Subst(x, y) => value
@@ -94,7 +94,7 @@ mod tests {
 
   #[test]
   fn test_run() {
-    assert_eq!(run(&Button::Add(2), &2), 4);
+    assert_eq!(run(&Button::App(2), &2), 22);
     assert_eq!(run(&Button::Div(2), &5), 2);
     assert_eq!(run(&Button::Mul(9), &8), 72);
     assert_eq!(run(&Button::Subst(1, 2), &1212), 2222);
