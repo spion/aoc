@@ -24,7 +24,7 @@ peg::parser! {
 
 
     rule number() -> Number
-      = n:$(['0'..='9']+) {? n.parse().or(Err("Cant parse u64")) }
+      = n:$(['0'..='9']+) {? n.parse().or(Err("Cant parse number")) }
 
     rule _() = quiet!{[' ' | '\t' | '\n']*}
 
