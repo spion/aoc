@@ -3,6 +3,7 @@ use std::{
   collections::HashSet,
   io::{self, Read},
 };
+
 type Number = u32;
 
 #[derive(Debug)]
@@ -40,8 +41,6 @@ peg::parser! {
   }
 }
 
-const MAX_VALUE: Number = 9999;
-
 fn run(button: &Button, value: &Number) -> Number {
   match button {
     Button::App(n) => value * 10 + n,
@@ -58,6 +57,8 @@ fn run(button: &Button, value: &Number) -> Number {
     Button::Bksp => value / 10,
   }
 }
+
+const MAX_VALUE: Number = 9999;
 
 fn main() -> Result<()> {
   let mut data = String::new();
