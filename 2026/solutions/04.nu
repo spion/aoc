@@ -1,25 +1,21 @@
-#!/usr/bin/env -S nu --stdin
+#!/usr/bin/env nu
 
 def solve01 [] {
   let line = $in | split chars | enumerate
-  let len = $line | length
   let instructions = $line | where {$in.item != "?"}
   
-  (1..$len) | where {|in_len|
+  1..($line | length) | where {|ins_len|
     let overlap_positions = $instructions
-    | each {|i| {pos: ($i.index mod $in_len), item: $i.item}}
-    | group-by --to-table pos
-    | where {|g| ($g.items | uniq | length) > 1 }
+    | update index {$in mod $ins_len}
+    | group-by --to-table index
+    | get items
+    | where { ($in | uniq | length) > 1 }
 
     ($overlap_positions | length) < 1
   }
   | first
 }
 
-def main [part] {
-  if $part == 1 {
-    $in | lines | each { solve01 } | math sum
-  } else {
-    $in | lines | str join "" | solve01
-  }
-}
+def main [] { help main }
+def "main part1" [file] { open $file | lines | each { solve01 } | math sum }
+def "main part2" [file] { open $file | lines | str join "" | solve01 }
