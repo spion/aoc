@@ -5,9 +5,15 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.105"
+itertools = "0.15.0"
 peg = "0.8.6"
 
 
 [[bin]]
 name = "day05"
 path = "src/day05.rs"
+
+[[bin]]
+name = "day06"
+path = "src/day06.rs"
+
