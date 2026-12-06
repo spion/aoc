@@ -69,16 +69,12 @@ fn main() -> Result<()> {
   let mut reached_numbers = HashSet::from([0]);
   let mut reached_previously = reached_numbers.clone();
 
-  loop {
+  while !reached_previously.is_empty() {
     let newly_reached = reached_previously
       .iter()
       .flat_map(|v| buttons.iter().map(|b| press(b, v)))
       .filter(|v| v <= &MAX_VALUE && !reached_numbers.contains(v))
       .collect::<HashSet<_>>();
-
-    if newly_reached.is_empty() {
-      break;
-    }
 
     reached_numbers.extend(&newly_reached);
     reached_previously = newly_reached;
