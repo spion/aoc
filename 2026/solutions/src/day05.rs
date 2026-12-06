@@ -28,10 +28,10 @@ peg::parser! {
 
     rule _() = quiet!{[' ' | '\t' | '\n']*}
 
-    rule subst() -> Button = f:number() "->" t:number() { Button::Subst(f,t) }
+    rule subst() -> Button = from:number() "->" to:number() { Button::Subst(from, to) }
     rule app()   -> Button = d:number() { Button::App(d) }
-    rule mul()   -> Button = "*" d:number() { Button::Mul(d) }
-    rule div()   -> Button = "/" d:number() { Button::Div(d) }
+    rule mul()   -> Button = "*" n:number() { Button::Mul(n) }
+    rule div()   -> Button = "/" n:number() { Button::Div(n) }
     rule oct()   -> Button = "oct" { Button::Oct }
     rule bksp()  -> Button = "bksp" { Button::Bksp }
 
@@ -41,14 +41,14 @@ peg::parser! {
   }
 }
 
-fn run(button: &Button, value: &Number) -> Number {
+fn press(button: &Button, value: &Number) -> Number {
   match button {
-    Button::App(n) => value * 10 + n,
+    Button::App(d) => value * 10 + d,
     Button::Div(n) => value / n,
     Button::Mul(n) => value * n,
-    Button::Subst(x, y) => value
+    Button::Subst(from, to) => value
       .to_string()
-      .replace(&x.to_string(), &y.to_string())
+      .replace(&from.to_string(), &to.to_string())
       .parse()
       .expect("Remains valid number after replace"),
     Button::Oct => format!("{value:o}")
@@ -66,24 +66,25 @@ fn main() -> Result<()> {
 
   let buttons = buttons_parser::button_list(&data)?;
 
-  let mut found_map: HashSet<Number> = HashSet::new();
-  found_map.insert(0);
+  let mut reached_numbers = HashSet::from([0]);
+  let mut reached_previously = reached_numbers.clone();
 
   loop {
-    let new_numbers = found_map
+    let newly_reached = reached_previously
       .iter()
-      .flat_map(|v| buttons.iter().map(|b| run(b, v)))
-      .filter(|v| v <= &MAX_VALUE && !found_map.contains(v))
+      .flat_map(|v| buttons.iter().map(|b| press(b, v)))
+      .filter(|v| v <= &MAX_VALUE && !reached_numbers.contains(v))
       .collect::<HashSet<_>>();
 
-    if new_numbers.len() < 1 {
+    if newly_reached.is_empty() {
       break;
     }
 
-    found_map.extend(&new_numbers);
+    reached_numbers.extend(&newly_reached);
+    reached_previously = newly_reached;
   }
 
-  let result: Number = found_map.iter().sum();
+  let result: Number = reached_numbers.iter().sum();
 
   println!("{}", result);
   Ok(())
@@ -94,15 +95,15 @@ mod tests {
   use super::*;
 
   #[test]
-  fn test_run() {
-    assert_eq!(run(&Button::App(2), &2), 22);
-    assert_eq!(run(&Button::Div(2), &5), 2);
-    assert_eq!(run(&Button::Mul(9), &8), 72);
-    assert_eq!(run(&Button::Subst(1, 2), &1212), 2222);
-    assert_eq!(run(&Button::Oct, &123), 173);
-    assert_eq!(run(&Button::Oct, &173), 255);
-    assert_eq!(run(&Button::Bksp, &173), 17);
-    assert_eq!(run(&Button::Bksp, &179), 17);
+  fn test_press() {
+    assert_eq!(press(&Button::App(2), &2), 22);
+    assert_eq!(press(&Button::Div(2), &5), 2);
+    assert_eq!(press(&Button::Mul(9), &8), 72);
+    assert_eq!(press(&Button::Subst(1, 2), &1212), 2222);
+    assert_eq!(press(&Button::Oct, &123), 173);
+    assert_eq!(press(&Button::Oct, &173), 255);
+    assert_eq!(press(&Button::Bksp, &173), 17);
+    assert_eq!(press(&Button::Bksp, &179), 17);
   }
 }
 
