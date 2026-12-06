@@ -79,7 +79,6 @@ fn autogen_corner(
   match maybe_corner {
     Some((a, b, c)) => (*a, *b, *c),
     None => {
-      println!("maybe corner");
       let mut corner = current_square
         .iter()
         .filter(|v| non_visited_links(v, links, outer).len() == 2)
@@ -96,24 +95,22 @@ fn autogen_corner(
 
 fn compute_coordinates(
   reference: &(Number, Number, Number),
-  corner_xy: &Option<(Number, Number)>,
+  corner_coords: &(Number, Number),
   current_square: &HashSet<Number>,
   links: &HashMap<Number, Vec<(Number, Number)>>,
   outer: &HashSet<Number>,
 ) -> HashMap<Number, (Number, Number)> {
-  let corner_coords = corner_xy.unwrap_or((0, 0));
-
   let (corner, dx, dy) = reference;
   let (cx, cy) = corner_coords;
   let mut coordinates = HashMap::from([
-    (*corner, (cx, cy)),
-    (*dx, (cx + 1, cy)),
-    (*dy, (cx, cy + 1)),
+    (*corner, (*cx, *cy)),
+    (*dx, (*cx + 1, *cy)),
+    (*dy, (*cx, *cy + 1)),
   ]);
   let side_len = current_square.len() / 4;
   let direction_list = [(1, 0), (0, 1), (-1, 0), (0, -1)];
   let mut current_light = *dx;
-  let mut current_coordinate = (cx + 1, cy);
+  let mut current_coordinate = (*cx + 1, *cy);
   let mut current_direction = 0;
 
   for current_coord_count in 2..current_square.len() - 1 {
@@ -130,8 +127,6 @@ fn compute_coordinates(
     let next_coordinate = move_dir(current_coordinate, direction_list[current_direction]);
 
     let (x, y) = next_coordinate;
-
-    println!("{}, {}, {}", current_coord_count, x, y);
 
     assert!(
       x >= 0 && y >= 0,
@@ -253,7 +248,7 @@ fn main() -> Result<()> {
 
   let mut all_coordinates: HashMap<Number, (Number, Number)> = HashMap::new();
 
-  let last_corner_coord = Some((0, 0));
+  let mut last_corner_coord = (0, 0);
   let mut maybe_last_corner = None;
 
   loop {
@@ -282,10 +277,10 @@ fn main() -> Result<()> {
       &links,
       &visited,
     );
-    println!("Computed {} coords", cs.len());
-    //println!("{:#?}", cs);
     all_coordinates = merge(&all_coordinates, &cs);
     maybe_last_corner = Some(compute_next_corner(&last_corner, &links, &visited));
+    let (lx, ly) = last_corner_coord;
+    last_corner_coord = (lx + 1, ly + 1);
     visited.extend(&outermost_square);
   }
 
@@ -297,6 +292,8 @@ fn main() -> Result<()> {
 
   println!("{:?}", remaining);
 
+  let side_size = all.len().isqrt() as i32 - 1;
+
   let light_locations = vec![(1, L1_C), (2, L2_C), (3, L3_C)];
 
   let all_t = all_transforms();
@@ -307,31 +304,30 @@ fn main() -> Result<()> {
         .iter()
         .map(|(ix, c)| {
           let src = all_coordinates.get(ix).expect("Light must exist");
-          let (tx, ty) = apply_transform(src, 79, t);
+          let (tx, ty) = apply_transform(src, side_size, t);
           let (rx, ry) = c;
 
-          //println!("{:?}: {:?} -> {:?}", ix, src, (tx, ty));
           (rx - tx, ry - ty)
         })
         .unique()
         .collect::<Vec<_>>();
 
-      println!("{:?}: {:?}", t, offsets);
       if offsets.len() == 1 {
-        Some((t, offsets))
+        Some((t, offsets[0]))
       } else {
         None
       }
     })
-    .next();
+    .next()
+    .expect("At least one transform matched");
 
   let c_2026 = all_coordinates.get(&2026).expect("2026 must have coords");
 
-  println!("{:?}", c_2026);
+  let (ct, (cox, coy)) = correct_transform_offset;
 
-  let t_2026 = apply_transform(c_2026, 79, &Transform::T1);
+  let (t_2026_x, t_2026_y) = apply_transform(c_2026, side_size, ct);
 
-  println!("{:?}", t_2026);
+  println!("{}, {}", t_2026_x + cox, t_2026_y + coy);
 
   Ok(())
 }
