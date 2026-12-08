@@ -7,7 +7,7 @@ edition = "2024"
 anyhow = "1.0.105"
 itertools = "0.15.0"
 peg = "0.8.6"
-
+good_lp = {version = "1.14.2", features = ["microlp"], default-features = false}
 
 [[bin]]
 name = "day05"
