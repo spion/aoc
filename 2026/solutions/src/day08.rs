@@ -28,7 +28,6 @@ fn main() -> Result<()> {
 
   let news = extend(seed, offset + plen + 1);
 
-  //println!("{}", news);
   println!("{}", &news[(offset - 1)..(offset + plen)]);
 
   let real_offset = offset + 100000000000000;
@@ -38,12 +37,9 @@ fn main() -> Result<()> {
   let total_added = real_offset - seed.len();
 
   let mut min_it = ((8 * (total_added + 1)).isqrt() - 1) / 2;
-
   if min_it * (min_it + 1) / 2 < total_added {
     min_it += 1;
   }
-
-  println!("{}", min_it);
 
   let big_s = extend(&seed, seed.len() + min_it * 2);
 
@@ -53,8 +49,6 @@ fn main() -> Result<()> {
     .collect::<String>();
 
   let big_start = (min_it - 1) * min_it / 2;
-  //let big_end = min_it * (min_it + 1) / 2;
-
   let big_real_offset = real_offset - big_start;
 
   println!(
