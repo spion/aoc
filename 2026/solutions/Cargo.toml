@@ -8,6 +8,9 @@ anyhow = "1.0.105"
 itertools = "0.15.0"
 peg = "0.8.6"
 good_lp = {version = "1.14.2", features = ["microlp"], default-features = false}
+strum = { version = "0.28.0", features = ["derive"] }
+strum_macros = "0.28.0"
+rayon = "1.12.0"
 
 [[bin]]
 name = "day05"
@@ -25,4 +28,6 @@ path = "src/day07.rs"
 name = "day08"
 path = "src/day08.rs"
 
-
+[[bin]]
+name = "day09"
+path = "src/day09.rs"
